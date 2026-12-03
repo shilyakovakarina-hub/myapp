@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karina’s Corner</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff8fb5">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#fff1f5;--ink:#4a2c3b;--soft:#8a6678;--pink:#ff8fb5;--deep:#d4457f;--mint:#cdebd3;--butter:#ffe8a3;--card:#fff;--line:#f6cfdc}
+@media (prefers-color-scheme:dark){:root{--bg:#2a1a22;--ink:#ffe9f1;--soft:#d3a9bb;--card:#3a2430;--line:#5a3a49;--mint:#3c5a46;--butter:#5a4a22}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-rounded,"Nunito","Trebuchet MS",system-ui,sans-serif;line-height:1.5;padding-top:env(safe-area-inset-top,0px)}
+main{max-width:520px;margin:0 auto;padding:20px 18px 110px}
+section{display:none}
+section.on{display:block}
+h1{font-size:2.1rem;line-height:1.1;margin:.2em 0 .3em;font-weight:800}
+h2{font-size:1.2rem;margin:1.6em 0 .5em}
+p{margin:.4em 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;margin:10px 0}
+.price{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.price b{color:var(--deep);white-space:nowrap}
+.btn{display:inline-block;border:none;border-radius:999px;background:var(--pink);color:#fff;font:inherit;font-weight:700;padding:12px 22px;text-decoration:none;cursor:pointer;font-size:1rem}
+.btn.alt{background:var(--butter);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:5px 0}
+.hint{color:var(--soft);font-size:.92rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line)}
+nav button{flex:1;max-width:160px;border:none;border-radius:16px;background:transparent;color:var(--soft);font:inherit;font-weight:700;padding:8px 4px;cursor:pointer}
+nav button .e{display:block;font-size:1.5rem}
+nav button.on{background:var(--mint);color:var(--ink)}
+/* flashcards */
+.fc{min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.6rem;font-weight:700;cursor:pointer;background:var(--butter);border-color:transparent;border-radius:28px;padding:24px}
+.fc small{display:block;font-size:.85rem;color:var(--soft);font-weight:600;margin-top:8px}
+.stat{display:flex;gap:14px;justify-content:center;margin:8px 0;font-weight:700}
+/* timer */
+.pot{text-align:center;padding:6px 0}
+.plant{font-size:5.5rem;line-height:1.1;transition:transform .5s}
+.time{font-size:3.4rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px;transition:width .4s}
+.garden{font-size:1.8rem;letter-spacing:.1em;word-break:break-all}
+.center{text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- TAB 1: HIRE ME -->
+<section id="me" class="on">
+  <h1 id="meName"></h1>
+  <p id="meIntro"></p>
+  <div class="row"><a id="tgBtn" class="btn" target="_blank" rel="noopener">Message me on Telegram</a></div>
+  <h2>Lessons and prices</h2>
+  <div id="prices"></div>
+  <h2>How it works</h2>
+  <div class="card" id="how"></div>
+  <p class="hint center" id="foot"></p>
+</section>
+
+<!-- TAB 2: FLASHCARDS -->
+<section id="cards">
+  <h1>Flashcards</h1>
+  <div class="stat"><span id="sKnow">✅ 0</span><span id="sAgain">🔁 0</span><span id="sTotal">📚 0</span></div>
+  <div class="card fc" id="fc" role="button" tabindex="0" aria-label="Flip card"></div>
+  <div class="row" style="justify-content:center">
+    <button class="btn ghost" id="again">Again</button>
+    <button class="btn" id="know">I knew it</button>
+  </div>
+  <h2>Add a card</h2>
+  <input id="front" placeholder="Front (e.g. la fenêtre)" aria-label="Front of card">
+  <input id="back" placeholder="Back (e.g. window)" aria-label="Back of card">
+  <div class="row"><button class="btn alt" id="add">Add card</button><button class="btn ghost" id="del">Delete this card</button></div>
+</section>
+
+<!-- TAB 3: FOCUS -->
+<section id="focus">
+  <h1>Focus plant</h1>
+  <div class="pot"><div class="plant" id="plant">🌱</div></div>
+  <div class="time" id="time">25:00</div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="start">Start focus</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+  <div class="row" style="justify-content:center">
+    <button class="btn alt" data-min="25">25 min</button>
+    <button class="btn alt" data-min="45">45 min</button>
+    <button class="btn alt" data-min="5">5 min break</button>
+  </div>
+  <h2>Your garden</h2>
+  <p class="garden" id="garden"></p>
+  <p class="hint" id="gardenHint"></p>
+</section>
+
+</main>
+
+<nav>
+  <button data-tab="me" class="on"><span class="e">💌</span>Hire me</button>
+  <button data-tab="cards"><span class="e">🃏</span>Cards</button>
+  <button data-tab="focus"><span class="e">🌱</span>Focus</button>
+</nav>
+
+<script>
+/* ===== EDIT THIS PART ===== */
+const CONFIG = {
+  name: "Karina",
+  intro: "Hi, I’m Karina. I’ve been tutoring English since 2022 and I make lessons relaxed, clear and useful. Tell me your goal and we’ll build a plan around it.",
+  telegram: "karinozaur",            // your Telegram username, without @
+  prices: [
+    { name: "English, 1-on-1 lesson (60 min)", price: "2000 ₽", note: "Speaking, grammar, exam prep and more" },
+    { name: "Trial lesson (30 min)", price: "free", note: "Meet, check your level, make a plan" }
+  ],
+  how: "Message me on Telegram, pick a time, and we meet online. After each lesson you get a short summary and homework.",
+  footer: "Made with 💖"
+};
+/* ========================== */
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---- tabs ---- */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.tab).classList.add("on");
+  window.scrollTo(0, 0);
+});
+
+/* ---- hire me ---- */
+$("meName").textContent = "Learn English with " + CONFIG.name;
+$("meIntro").textContent = CONFIG.intro;
+$("tgBtn").href = "https://t.me/" + CONFIG.telegram;
+$("how").textContent = CONFIG.how;
+$("foot").textContent = CONFIG.footer;
+CONFIG.prices.forEach(p => {
+  const d = document.createElement("div");
+  d.className = "card";
+  const top = document.createElement("div"); top.className = "price";
+  const a = document.createElement("span"); a.textContent = p.name;
+  const b = document.createElement("b"); b.textContent = p.price;
+  top.append(a, b);
+  const n = document.createElement("p"); n.className = "hint"; n.textContent = p.note;
+  d.append(top, n); $("prices").append(d);
+});
+
+/* ---- flashcards ---- */
+let deck = store.get("deck", [
+  { f: "la fenêtre", b: "window", k: 0, a: 0 },
+  { f: "to postpone", b: "reporter", k: 0, a: 0 }
+]);
+let idx = 0, flipped = false;
+function drawCard(){
+  const c = deck[idx];
+  const el = $("fc");
+  el.replaceChildren();
+  if(!c){ el.textContent = "No cards yet. Add one below."; }
+  else {
+    el.append(document.createTextNode(flipped ? c.b : c.f));
+    const s = document.createElement("small"); s.textContent = flipped ? "answer" : "tap to flip";
+    el.append(s);
+  }
+  $("sKnow").textContent = "✅ " + deck.reduce((n, c) => n + c.k, 0);
+  $("sAgain").textContent = "🔁 " + deck.reduce((n, c) => n + c.a, 0);
+  $("sTotal").textContent = "📚 " + deck.length;
+}
+function next(){
+  if(!deck.length) return drawCard();
+  /* show cards you miss more often */
+  const pool = [];
+  deck.forEach((c, i) => { for(let j = 0; j < 1 + Math.min(c.a, 3); j++) pool.push(i); });
+  let n = pool[Math.floor(Math.random() * pool.length)];
+  if(deck.length > 1 && n === idx) n = (idx + 1) % deck.length;
+  idx = n; flipped = false; drawCard();
+}
+$("fc").onclick = () => { if(deck.length){ flipped = !flipped; drawCard(); } };
+$("fc").onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("fc").click(); } };
+$("know").onclick = () => { if(deck[idx]){ deck[idx].k++; store.set("deck", deck); next(); } };
+$("again").onclick = () => { if(deck[idx]){ deck[idx].a++; store.set("deck", deck); next(); } };
+$("add").onclick = () => {
+  const f = $("front").value.trim(), b = $("back").value.trim();
+  if(!f || !b){ $("front").focus(); return; }
+  deck.push({ f, b, k: 0, a: 0 }); store.set("deck", deck);
+  $("front").value = ""; $("back").value = ""; idx = deck.length - 1; flipped = false; drawCard();
+};
+$("del").onclick = () => {
+  if(!deck[idx]) return;
+  deck.splice(idx, 1); store.set("deck", deck); idx = 0; flipped = false; drawCard();
+};
+drawCard();
+
+/* ---- focus plant ---- */
+const STAGES = ["🌱","🌱","🌿","🪴","🌷","🌸"];
+let totalSec = 25 * 60, endAt = null, tick = null, isBreak = false;
+let garden = store.get("garden", 0);
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function drawGarden(){
+  $("garden").textContent = garden ? "🌸".repeat(Math.min(garden, 60)) : "";
+  $("gardenHint").textContent = garden ? garden + " plant" + (garden === 1 ? "" : "s") + " grown. Every finished session adds one." : "Finish a focus session to grow your first flower.";
+}
+function draw(left){
+  $("time").textContent = fmt(left);
+  const p = 1 - left / totalSec;
+  $("prog").style.width = (p * 100) + "%";
+  if(!isBreak){
+    $("plant").textContent = STAGES[Math.min(STAGES.length - 1, Math.floor(p * STAGES.length))];
+    $("plant").style.transform = "scale(" + (0.8 + p * 0.3) + ")";
+  }
+}
+function finish(){
+  clearInterval(tick); tick = null; endAt = null; $("start").textContent = "Start focus";
+  if(!isBreak){ garden++; store.set("garden", garden); drawGarden(); $("plant").textContent = "🌸"; }
+  $("time").textContent = "Done!";
+  if(navigator.vibrate) try{ navigator.vibrate([200, 100, 200]); }catch(e){}
+}
+function loop(){
+  const left = (endAt - Date.now()) / 1000;
+  if(left <= 0) return finish();
+  draw(left);
+}
+$("start").onclick = () => {
+  if(tick){ clearInterval(tick); tick = null; endAt = null; $("start").textContent = "Start focus"; draw(totalSec); return; }
+  endAt = Date.now() + totalSec * 1000;
+  $("start").textContent = "Give up";
+  tick = setInterval(loop, 500); loop();
+};
+$("reset").onclick = () => { clearInterval(tick); tick = null; endAt = null; $("start").textContent = "Start focus"; $("plant").style.transform = ""; $("plant").textContent = isBreak ? "☕" : "🌱"; $("prog").style.width = "0"; $("time").textContent = fmt(totalSec); };
+document.querySelectorAll("[data-min]").forEach(b => b.onclick = () => {
+  if(tick) return;
+  const m = Number(b.dataset.min); totalSec = m * 60; isBreak = m <= 5;
+  $("start").textContent = isBreak ? "Start break" : "Start focus";
+  $("plant").textContent = isBreak ? "☕" : "🌱"; $("plant").style.transform = "";
+  $("prog").style.width = "0"; $("time").textContent = fmt(totalSec);
+});
+drawGarden();
+
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
